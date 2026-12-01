@@ -2507,7 +2507,7 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 // Ecocall fork: branding + locked settings (src/common/ecocall_brand.rs)
-mod ecocall_brand;
+pub mod ecocall_brand;
 
 pub fn load_custom_client() {
     ecocall_brand::apply();

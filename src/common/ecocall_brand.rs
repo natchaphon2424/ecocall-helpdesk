@@ -11,6 +11,8 @@ use super::*;
 /// uninstall entry. NEVER change it after the first release, or installed
 /// machines get a new ID and lose their settings.
 pub const APP_NAME: &str = "EcocallHelpdesk";
+/// Name shown to people in translated UI text (APP_NAME cannot contain spaces).
+pub const DISPLAY_NAME: &str = "Ecocall Helpdesk";
 
 pub(super) fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
@@ -33,6 +35,9 @@ pub(super) fn apply() {
     // Defaults: users may still change these.
     let defaults = json!({
         "enable-record-session": "Y",
+        // Customers accept by clicking; no one-time password to read out over the phone.
+        // Installed machines under contract can be switched to a permanent password.
+        "approve-mode": "click",
     });
 
     let to_map = |list: &'static [&'static str]| -> HashMap<String, &'static &'static str> {

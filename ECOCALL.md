@@ -15,6 +15,8 @@ The fork is kept as small as possible so every upstream release can be merged.
 | `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden |
 | `src/common.rs` | 2 lines: load the module above at startup |
 | `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (2 lines) | Consent notice above the Accept button |
+| `flutter/lib/ecocall/ecocall.dart` (new) + `common.dart`, `desktop_home_page.dart` (1–2 lines each) | Technicians must log in before connecting; privacy notice at start-up (text from our server, consent recorded) |
+| `src/lang.rs` (1 line) | Translated text says "Ecocall Helpdesk" |
 | `Cargo.toml`, `flutter/windows/runner/Runner.rc`, `libs/portable/Cargo.toml` | Product name, company, copyright notice |
 | `res/*`, `flutter/assets/icon.svg`, `flutter/windows/runner/resources/app_icon.ico` | Ecocall icons |
 | `.github/workflows/ecocall-windows.yml` (new) | Windows x64 build (manual run) |
