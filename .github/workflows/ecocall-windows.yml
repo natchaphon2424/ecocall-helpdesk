@@ -128,6 +128,9 @@ jobs:
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
+          # Ship the app as EcocallHelpdesk.exe: the portable packer names its extraction folder
+          # after the exe, so keeping rustdesk.exe would share a folder with stock RustDesk.
+          mv ./rustdesk/rustdesk.exe "./rustdesk/$env:APP_NAME.exe"
 
           Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
           Expand-Archive usbmmidd_v2.zip -DestinationPath .
@@ -171,7 +174,7 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/${APP_NAME}.exe
           popd
           mkdir -p ./out
           mv ./target/release/rustdesk-portable-packer.exe ./out/${APP_NAME}-${VERSION}-x86_64.exe
@@ -182,13 +185,11 @@ jobs:
           msbuild-architecture: x86
 
       - name: Build msi
-        # preprocess.py expects <app-name>.exe in the dist folder, so build from a renamed copy.
+        # preprocess.py expects <app-name>.exe in the dist folder (renamed in the Build step).
         continue-on-error: true
         run: |
-          cp -r ./rustdesk ./rustdesk-msi
-          mv ./rustdesk-msi/rustdesk.exe "./rustdesk-msi/$env:APP_NAME.exe"
           pushd ./res/msi
-          python preprocess.py --arp -d ../../rustdesk-msi --app-name $env:APP_NAME -m "$env:MANUFACTURER"
+          python preprocess.py --arp -d ../../rustdesk --app-name $env:APP_NAME -m "$env:MANUFACTURER"
           nuget restore msi.sln
           msbuild msi.sln -p:Configuration=Release -p:Platform=x64 /p:TargetVersion=Windows10
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
