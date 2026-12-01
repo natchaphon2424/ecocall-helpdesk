@@ -2506,7 +2506,11 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// Ecocall fork: branding + locked settings (src/common/ecocall_brand.rs)
+mod ecocall_brand;
+
 pub fn load_custom_client() {
+    ecocall_brand::apply();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

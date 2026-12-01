@@ -1,0 +1,22 @@
+# Ecocall Helpdesk
+
+Remote-support client used by Ecocom Co., Ltd. technicians. It is a modified build of
+[RustDesk](https://github.com/rustdesk/rustdesk) and is distributed under the same license, AGPL-3.0
+(see `LICENCE`). RustDesk is © Purslane Tech Pte. Ltd. and its contributors.
+
+Download: https://download.ecocall.net/helpdesk
+
+## Changes from upstream RustDesk
+
+The fork is kept as small as possible so every upstream release can be merged.
+
+| File | Change |
+|---|---|
+| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden |
+| `src/common.rs` | 2 lines: load the module above at startup |
+| `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (2 lines) | Consent notice above the Accept button |
+| `Cargo.toml`, `flutter/windows/runner/Runner.rc` | Product name, company, copyright notice |
+| `res/*`, `flutter/assets/icon.svg`, `flutter/windows/runner/resources/app_icon.ico` | Ecocall icons |
+| `.github/workflows/ecocall-windows.yml` (new) | Windows x64 build (manual run) |
+
+Branch `ecocall` = latest upstream release tag + the changes above.
