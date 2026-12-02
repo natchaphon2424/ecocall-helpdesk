@@ -11,6 +11,10 @@ on:
         description: "Publish a pre-release with this tag (e.g. ecocall-1.5.3-1). Empty = artifacts only."
         type: string
         default: ""
+      test-build:
+        description: "Test build: MSI only, no single-file exe (about 3 min faster). Never published."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -184,6 +188,7 @@ jobs:
           path: "./rustdesk"
 
       - name: Build self-extracted executable
+        if: ${{ !inputs.test-build }}
         shell: bash
         run: |
           sed -i '/dpiAware/d' res/manifest.xml
@@ -208,6 +213,7 @@ jobs:
           nuget restore msi.sln
           msbuild msi.sln -p:Configuration=Release -p:Platform=x64 /p:TargetVersion=Windows10
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
+          New-Item -ItemType Directory -Force ../../out | Out-Null
           mv $msi.FullName "../../out/$env:APP_NAME-$env:VERSION-x86_64.msi"
           popd
 
@@ -223,7 +229,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish pre-release
-        if: ${{ inputs.release-tag != '' }}
+        if: ${{ inputs.release-tag != '' && !inputs.test-build }}
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
