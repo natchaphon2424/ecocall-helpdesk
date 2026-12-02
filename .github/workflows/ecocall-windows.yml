@@ -18,7 +18,9 @@ permissions:
 env:
   APP_NAME: "EcocallHelpdesk"
   MANUFACTURER: "Ecocom Co., Ltd."
-  VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+  # x-gha no longer caches anything (vcpkg install took ~13 min every run); keep the
+  # built packages in a folder that actions/cache saves instead.
+  VCPKG_BINARY_SOURCES: "clear;files,C:\\vcpkg-bincache,readwrite"
 
 jobs:
   generate-bridge:
@@ -106,6 +108,17 @@ jobs:
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
         with:
           prefix-key: windows-2022
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg-bincache
+          key: vcpkg-bin-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-bin-${{ env.VCPKG_COMMIT_ID }}-
+
+      - name: Create vcpkg binary cache folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force C:\vcpkg-bincache | Out-Null
 
       - name: Setup vcpkg with Github Actions binary cache
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
