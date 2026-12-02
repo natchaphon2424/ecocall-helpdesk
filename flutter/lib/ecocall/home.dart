@@ -1,6 +1,7 @@
 // Ecocall fork: our home page. Customers see only their ID; technicians log in
 // ("สำหรับเจ้าหน้าที่") and get the connect page. The upstream home page is left
 // in place, unused, so upstream merges do not conflict.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show FontFeature;
 
@@ -171,8 +172,41 @@ class _CustomerView extends StatelessWidget {
   }
 }
 
-class _StatusPill extends StatelessWidget {
+class _StatusPill extends StatefulWidget {
   const _StatusPill();
+
+  @override
+  State<_StatusPill> createState() => _StatusPillState();
+}
+
+class _StatusPillState extends State<_StatusPill> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Upstream refreshes the status only from OnlineStatusWidget, which this page
+    // does not show, so poll it the same way here.
+    _timer = periodic_immediate(const Duration(seconds: 1), () async {
+      final status = jsonDecode(await bind.mainGetConnectStatus())
+          as Map<String, dynamic>;
+      final n = status['status_num'] as int;
+      stateGlobal.svcStatus.value = n == 1
+          ? SvcStatus.ready
+          : n == 0
+              ? SvcStatus.connecting
+              : SvcStatus.notReady;
+      try {
+        stateGlobal.videoConnCount.value = status['video_conn_count'] as int;
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
