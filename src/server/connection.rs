@@ -1711,6 +1711,15 @@ impl Connection {
                             if text.trim().is_empty() {
                                 return Ok(text);
                             }
+                            // Ecocall fork: our API server (rustdesk-api) answers a stored
+                            // record with {"code":0,...}; retrying it stored duplicates.
+                            if serde_json::from_str::<Value>(&text)
+                                .ok()
+                                .and_then(|v| v.get("code")?.as_i64())
+                                == Some(0)
+                            {
+                                return Ok(text);
+                            }
                             let server_err = serde_json::from_str::<Value>(&text)
                                 .ok()
                                 .and_then(|v| v.get("error")?.as_str().map(|s| s.to_owned()))

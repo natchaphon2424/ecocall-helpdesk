@@ -22,6 +22,7 @@ The fork is kept as small as possible so every upstream release can be merged.
 | `desktop_tab_page.dart` (1 line) | Settings menu only for logged-in technicians |
 | `flutter/lib/ecocall/ecocall.dart` (new) + `common.dart`, `desktop_home_page.dart` (1–2 lines each) | Technicians must log in before connecting, then the app asks our server whether the customer is recorded (`/ecocall/record-policy`); privacy notice at start-up (text from our server, consent recorded) |
 | `flutter/lib/ecocall/home.dart` (new) + `desktop_home_page.dart` (1 line) | Our home page: customers see their ID only; technicians log in and get the connect page; About; update banner (our update channel: `app.json` on our server + `ecocall-build.txt` written by the workflow, MSI checked by SHA-256). The upstream home page stays in the file, unused |
+| `src/server/connection.rs` (5 lines) | Audit log posts: our API server's `{"code":0}` reply counts as stored (upstream expects an empty body and retried, storing each record 3 times) |
 | `src/client.rs` (1 line + comment) | No login token on the rendezvous request (open-source hbbs has no TCP key exchange; with a token the connect timed out) |
 | `src/lang.rs` (1 line), `src/lang/th.rs` (1 line) | Translated text says "Ecocall Helpdesk"; Thai "Prompt" reads แจ้งเตือน |
 | `Cargo.toml`, `flutter/windows/runner/Runner.rc`, `libs/portable/Cargo.toml` | Product name, company, copyright notice |
