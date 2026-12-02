@@ -28,9 +28,9 @@ native-windows-gui = {version = "1.0", default-features = false, features = ["an
 
 [package.metadata.winres]
 LegalCopyright = "Based on RustDesk, Copyright © 2026 Purslane Tech Pte. Ltd. Modifications © 2026 Ecocom Co., Ltd. (AGPL-3.0)"
-ProductName = "Ecocall Helpdesk"
+ProductName = "Ecocall Helpdesk Remote"
 OriginalFilename = "EcocallHelpdesk.exe"
-FileDescription = "Ecocall Helpdesk"
+FileDescription = "Ecocall Helpdesk Remote"
 #ProductVersion = ""
 
 [target.'cfg(target_os="windows")'.build-dependencies]

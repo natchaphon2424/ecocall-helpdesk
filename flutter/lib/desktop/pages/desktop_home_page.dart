@@ -10,6 +10,7 @@ import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/ecocall/ecocall.dart';
+import 'package:flutter_hbb/ecocall/home.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
@@ -59,6 +60,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return _buildBlock(child: const EcocallHome()); // Ecocall fork: our home page
+    // ignore: dead_code
     final isIncomingOnly = bind.isIncomingOnly();
     return _buildBlock(
         child: Row(

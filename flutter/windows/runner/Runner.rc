@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Ecocom Co., Ltd." "\0"
-            VALUE "FileDescription", "Ecocall Helpdesk" "\0"
+            VALUE "FileDescription", "Ecocall Helpdesk Remote" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "rustdesk" "\0"
             VALUE "LegalCopyright", "Based on RustDesk, Copyright © 2026 Purslane Tech Pte. Ltd. Modifications © 2026 Ecocom Co., Ltd. (AGPL-3.0)" "\0"
             VALUE "OriginalFilename", "rustdesk.exe" "\0"
-            VALUE "ProductName", "Ecocall Helpdesk" "\0"
+            VALUE "ProductName", "Ecocall Helpdesk Remote" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

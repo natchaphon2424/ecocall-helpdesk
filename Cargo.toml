@@ -260,8 +260,8 @@ webrtc-sctp = { git = "https://github.com/rustdesk-org/webrtc", rev = "49c89bd8d
 
 [package.metadata.winres]
 LegalCopyright = "Based on RustDesk, Copyright © 2026 Purslane Tech Pte. Ltd. Modifications © 2026 Ecocom Co., Ltd. (AGPL-3.0)"
-ProductName = "Ecocall Helpdesk"
-FileDescription = "Ecocall Helpdesk"
+ProductName = "Ecocall Helpdesk Remote"
+FileDescription = "Ecocall Helpdesk Remote"
 OriginalFilename = "rustdesk.exe"
 
 [target.'cfg(target_os="windows")'.build-dependencies]

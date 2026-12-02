@@ -12,7 +12,7 @@ use super::*;
 /// machines get a new ID and lose their settings.
 pub const APP_NAME: &str = "EcocallHelpdesk";
 /// Name shown to people in translated UI text (APP_NAME cannot contain spaces).
-pub const DISPLAY_NAME: &str = "Ecocall Helpdesk";
+pub const DISPLAY_NAME: &str = "Ecocall Helpdesk Remote";
 
 pub(super) fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
