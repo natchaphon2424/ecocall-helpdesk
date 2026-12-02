@@ -1323,7 +1323,7 @@ Color? _msgboxColor(String type) {
   if (type.contains("error") || type == "re-input-password") {
     return Color(0xFFE04F5F);
   }
-  return Color(0xFF2C8CFF);
+  return Color(0xFF13945E); // Ecocall fork (was 0xFF2C8CFF)
 }
 
 Widget msgboxIcon(String type) {
@@ -2613,7 +2613,7 @@ connect(BuildContext context, String id,
     bool? isSharedPassword,
     String loginMethod = ''}) async {
   if (id == '') return;
-  if (!await ecocallRequireLogin()) return; // Ecocall fork: technicians must log in
+  if (!await ecocallBeforeConnect(id)) return; // Ecocall fork: login + recording policy
   if (!isDesktop || desktopType == DesktopType.main) {
     try {
       if (Get.isRegistered<IDTextEditingController>()) {

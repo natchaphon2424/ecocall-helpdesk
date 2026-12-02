@@ -14,6 +14,14 @@ pub const APP_NAME: &str = "EcocallHelpdesk";
 /// Name shown to people in translated UI text (APP_NAME cannot contain spaces).
 pub const DISPLAY_NAME: &str = "Ecocall Helpdesk Remote";
 
+/// Customers whose sessions are not recorded. Ecocall staff set this per customer on our
+/// server; the Flutter side caches the answer in this local option before each connection.
+pub fn no_record(id: &str) -> bool {
+    config::LocalConfig::get_option("ecocall-no-record")
+        .split(',')
+        .any(|s| !s.is_empty() && s == id)
+}
+
 pub(super) fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
 
@@ -33,10 +41,12 @@ pub(super) fn apply() {
         "hide-powered-by-me": "Y",
         // Customers' webcams are never shown to technicians (privacy / PDPA).
         "enable-camera": "N",
+        // Customers cannot switch recording off; Ecocall decides per customer on the server
+        // (see no_record). The privacy notice tells customers sessions are recorded.
+        "enable-record-session": "Y",
     });
     // Defaults: users may still change these.
     let defaults = json!({
-        "enable-record-session": "Y",
         // Customers accept by clicking; no one-time password to read out over the phone.
         // Installed machines under contract can be switched to a permanent password.
         "approve-mode": "click",

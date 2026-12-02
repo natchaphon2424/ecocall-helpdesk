@@ -2932,7 +2932,8 @@ impl<T: InvokeUiSession> Remote<T> {
 
     fn update_record_state(&mut self) {
         // state
-        let permission = self.handler.lc.read().unwrap().record_permission;
+        let permission = self.handler.lc.read().unwrap().record_permission
+            && !crate::common::ecocall_brand::no_record(&self.handler.get_id()); // Ecocall fork
         if !permission {
             self.handler.lc.write().unwrap().record_state = false;
         }

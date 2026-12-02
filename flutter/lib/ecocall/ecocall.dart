@@ -20,8 +20,40 @@ const _kReported = 'ecocall-notice-reported'; // notice version the server has a
 /// connecting and the audit log names the technician.
 Future<bool> ecocallRequireLogin() async {
   if (gFFI.userModel.isLogin) return true;
+  // Remote/file-transfer windows never load the user, so their userModel is empty even
+  // when the technician is logged in; the saved token is what counts there.
+  if (bind.mainGetLocalOption(key: 'access_token').isNotEmpty) return true;
   final ok = await loginDialog();
   return ok == true && gFFI.userModel.isLogin;
+}
+
+/// Local option read by the Rust side (`ecocall_brand::no_record`): comma-separated IDs
+/// of customers whose sessions must not be recorded.
+const _kNoRecord = 'ecocall-no-record';
+
+/// Run by `connect()` before every outgoing session: login gate, then ask our server
+/// whether this customer's sessions are recorded (set per customer by Ecocall staff).
+/// If the server cannot be reached the last answer stays; unknown customers are recorded.
+Future<bool> ecocallBeforeConnect(String id) async {
+  if (!await ecocallRequireLogin()) return false;
+  try {
+    final peer = id.replaceAll(' ', '').split('@').first;
+    final r = await http
+        .get(Uri.parse(
+            '$_kServer/ecocall/record-policy?id=${Uri.encodeQueryComponent(peer)}'))
+        .timeout(const Duration(seconds: 3));
+    if (r.statusCode == 200) {
+      final record = jsonDecode(utf8.decode(r.bodyBytes))['record'] != false;
+      final ids = bind
+          .mainGetLocalOption(key: _kNoRecord)
+          .split(',')
+          .where((s) => s.isNotEmpty && s != peer)
+          .toList();
+      if (!record) ids.add(peer);
+      await bind.mainSetLocalOption(key: _kNoRecord, value: ids.join(','));
+    }
+  } catch (_) {}
+  return true;
 }
 
 class _Notice {

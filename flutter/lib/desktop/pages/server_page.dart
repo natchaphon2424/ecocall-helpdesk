@@ -728,7 +728,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: canModifyPermission,
+                        canModify: false, // Ecocall fork: recording is set per customer by Ecocall
                       ),
                     ]
                   : [
@@ -820,7 +820,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: canModifyPermission,
+                        canModify: false, // Ecocall fork: recording is set per customer by Ecocall
                       ),
                       // only windows support block input
                       if (isWindows)
