@@ -463,8 +463,8 @@ class _CmHeaderState extends State<_CmHeader>
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Color(0xff00bfe1),
-            Color(0xff0071ff),
+            Color(0xff13945e), // Ecocall fork: green header (was 0xff00bfe1)
+            Color(0xff0a5c3b), // (was 0xff0071ff)
           ],
         ),
       ),
@@ -538,7 +538,7 @@ class _CmHeaderState extends State<_CmHeader>
                           ? client.disconnected
                               ? translate("Disconnected")
                               : translate("Connected")
-                          : "${translate("Request access to your device")}...",
+                          : 'ขอเชื่อมต่อเครื่องของคุณ...', // Ecocall fork
                       style: TextStyle(color: Colors.white),
                     ).marginOnly(right: 8.0),
                     if (client.authorized)

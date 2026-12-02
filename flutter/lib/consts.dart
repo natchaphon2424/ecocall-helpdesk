@@ -352,8 +352,9 @@ extension StringExtension on String {
   String get nonBreaking => replaceAll(' ', String.fromCharCode($nbsp));
 }
 
-const Size kConnectionManagerWindowSizeClosedChat = Size(300, 490);
-const Size kConnectionManagerWindowSizeOpenChat = Size(700, 490);
+// Ecocall fork: taller (was 490) so the request card and the Accept buttons both fit.
+const Size kConnectionManagerWindowSizeClosedChat = Size(300, 620);
+const Size kConnectionManagerWindowSizeOpenChat = Size(700, 620);
 // Tabbar transition duration, now we remove the duration
 const Duration kTabTransitionDuration = Duration.zero;
 const double kEmptyMarginTop = 50;

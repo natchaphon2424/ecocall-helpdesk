@@ -12,9 +12,11 @@ The fork is kept as small as possible so every upstream release can be merged.
 
 | File | Change |
 |---|---|
-| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden, camera access off |
+| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden, camera access off, Thai UI by default |
 | `src/common.rs` | 2 lines: load the module above at startup |
-| `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (3 lines) | Thai request card with the technician's name above the Accept button; buttons read อนุญาต / ไม่อนุญาต |
+| `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (6 lines) | Thai request card with the technician's name above the Accept button; buttons read อนุญาต / ไม่อนุญาต; green header |
+| `flutter/lib/consts.dart` (2 lines) | Request window 620 px tall (was 490) so the card and buttons fit |
+| `flutter/lib/common.dart` `MyTheme` (4 lines) | Accent and button colour = Ecocall green |
 | `peer_card.dart`, `connection_page.dart` (3 lines removed) | No "View camera" menu entries |
 | `desktop_tab_page.dart` (1 line) | Settings menu only for logged-in technicians |
 | `flutter/lib/ecocall/ecocall.dart` (new) + `common.dart`, `desktop_home_page.dart` (1–2 lines each) | Technicians must log in before connecting; privacy notice at start-up (text from our server, consent recorded) |

@@ -40,6 +40,8 @@ pub(super) fn apply() {
         // Customers accept by clicking; no one-time password to read out over the phone.
         // Installed machines under contract can be switched to a permanent password.
         "approve-mode": "click",
+        // Thai UI by default (customers' Windows is often English); the translation is complete.
+        "lang": "th",
     });
 
     let to_map = |list: &'static [&'static str]| -> HashMap<String, &'static &'static str> {
