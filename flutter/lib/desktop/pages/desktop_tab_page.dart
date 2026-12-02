@@ -96,15 +96,17 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
             backgroundColor: Theme.of(context).colorScheme.background,
             body: DesktopTab(
               controller: tabController,
-              tail: Offstage(
-                offstage: bind.isIncomingOnly() || bind.isDisableSettings(),
-                child: ActionIcon(
-                  message: 'Settings',
-                  icon: IconFont.menu,
-                  onTap: DesktopTabPage.onAddSetting,
-                  isClose: false,
-                ),
-              ),
+              tail: Obx(() => Offstage(
+                    offstage: bind.isIncomingOnly() ||
+                        bind.isDisableSettings() ||
+                        !gFFI.userModel.isLogin, // Ecocall fork: technicians only
+                    child: ActionIcon(
+                      message: 'Settings',
+                      icon: IconFont.menu,
+                      onTap: DesktopTabPage.onAddSetting,
+                      isClose: false,
+                    ),
+                  )),
             )));
     return isMacOS || kUseCompatibleUiMode
         ? tabWidget

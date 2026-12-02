@@ -1082,7 +1082,7 @@ class _CmControlPanel extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        if (showAccept) const EcocallConsentNotice(),
+        if (showAccept) EcocallConsentNotice(name: client.name),
         Offstage(
           offstage: !showElevation || !showAccept,
           child: buildButton(context, color: Colors.green[700], onClick: () {
@@ -1108,12 +1108,12 @@ class _CmControlPanel extends StatelessWidget {
                   children: [
                     buildButton(
                       context,
-                      color: MyTheme.accent,
+                      color: kEcocallAccent, // Ecocall fork
                       onClick: () {
                         handleAccept(context);
                         windowManager.minimize();
                       },
-                      text: 'Accept',
+                      text: showAccept ? 'อนุญาต' : 'Accept', // Ecocall fork
                       textColor: Colors.white,
                     ),
                   ],
@@ -1125,7 +1125,7 @@ class _CmControlPanel extends StatelessWidget {
                 color: Colors.transparent,
                 border: Border.all(color: Colors.grey),
                 onClick: handleDisconnect,
-                text: 'Cancel',
+                text: showAccept ? 'ไม่อนุญาต' : 'Cancel', // Ecocall fork
                 textColor: null,
               ),
             ),

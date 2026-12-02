@@ -3,6 +3,7 @@
 // in place, unused, so upstream merges do not conflict.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
@@ -23,12 +24,26 @@ const _kPrivacy = 'https://download.ecocall.net/privacy';
 const _kDownload = 'https://download.ecocall.net/';
 // Points at the public repository; kept on our domain so it can move.
 const _kSource = 'https://download.ecocall.net/source';
-const _kLicense = 'https://www.gnu.org/licenses/agpl-3.0.html';
 const _kAppInfo = 'https://helpdesk.ecocall.net/app.json';
 
 /// Text that can change without a new build (contact line), from our server.
 final _contact = ''.obs;
 bool _appInfoLoaded = false;
+
+/// Our update channel (the stock RustDesk updater is off): app.json
+/// "latest" = {build, msi, sha256, notes}; offered when its build is newer
+/// than the ecocall-build.txt the build pipeline puts next to the exe.
+final _update = Rxn<Map<String, dynamic>>();
+final _updating = false.obs;
+
+int _localBuild() {
+  try {
+    final dir = File(Platform.resolvedExecutable).parent.path;
+    return int.parse(File('$dir\\ecocall-build.txt').readAsStringSync().trim());
+  } catch (_) {
+    return 0;
+  }
+}
 
 Future<void> _loadAppInfo() async {
   if (_appInfoLoaded) return;
@@ -40,8 +55,92 @@ Future<void> _loadAppInfo() async {
     if (r.statusCode == 200) {
       final j = jsonDecode(utf8.decode(r.bodyBytes));
       _contact.value = (j['contact'] ?? '').toString();
+      final latest = j['latest'];
+      if (latest is Map<String, dynamic> &&
+          (latest['build'] is int) &&
+          latest['build'] > _localBuild()) {
+        _update.value = latest;
+      }
     }
   } catch (_) {}
+}
+
+/// Installed copies download the MSI, check its SHA-256 against app.json and
+/// hand it to msiexec (which asks for admin rights itself). Portable copies
+/// are sent to the download page.
+Future<void> _runUpdate(Map<String, dynamic> info) async {
+  if (!bind.mainIsInstalled()) {
+    _open(_kDownload);
+    return;
+  }
+  if (_updating.value) return;
+  _updating.value = true;
+  try {
+    final r = await http
+        .get(Uri.parse(info['msi'].toString()))
+        .timeout(const Duration(minutes: 10));
+    if (r.statusCode != 200) throw 'HTTP ${r.statusCode}';
+    final dir = await Directory.systemTemp.createTemp('ecocall-update');
+    final msi = File('${dir.path}\\EcocallHelpdesk-update.msi');
+    await msi.writeAsBytes(r.bodyBytes, flush: true);
+    final hash = await Process.run('powershell', [
+      '-NoProfile',
+      '-Command',
+      "(Get-FileHash -Algorithm SHA256 -LiteralPath '${msi.path}').Hash"
+    ]);
+    if (hash.stdout.toString().trim().toLowerCase() !=
+        info['sha256'].toString().toLowerCase()) {
+      throw 'ไฟล์ไม่ตรงกับที่ server ระบุ';
+    }
+    await Process.start('msiexec', ['/i', msi.path, '/passive', '/norestart'],
+        mode: ProcessStartMode.detached);
+  } catch (e) {
+    showToast('อัปเดตไม่สำเร็จ: $e');
+  } finally {
+    _updating.value = false;
+  }
+}
+
+class _UpdateBanner extends StatelessWidget {
+  const _UpdateBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final info = _update.value;
+      if (info == null) return const SizedBox.shrink();
+      final notes = (info['notes'] ?? '').toString();
+      return Container(
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: kEcocallGreen.withOpacity(0.10),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.system_update_alt_rounded,
+                color: kEcocallGreen, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                notes.isEmpty
+                    ? 'มีโปรแกรมรุ่นใหม่'
+                    : 'มีโปรแกรมรุ่นใหม่: $notes',
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: kEcocallGreen),
+              onPressed: _updating.value ? null : () => _runUpdate(info),
+              child: Text(_updating.value ? 'กำลังดาวน์โหลด...' : 'อัปเดต',
+                  style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+    });
+  }
 }
 
 String _groupId(String id) {
@@ -76,6 +175,7 @@ class _EcocallHomeState extends State<EcocallHome> {
       color: Theme.of(context).colorScheme.background,
       child: Column(
         children: [
+          const _UpdateBanner(),
           Expanded(
             child: Obx(() => gFFI.userModel.isLogin
                 ? const _TechnicianView()
@@ -374,32 +474,16 @@ void showEcocallAbout(BuildContext context) async {
             const SizedBox(height: 12),
             const Text('© 2026 Ecocall. All rights reserved.'),
             const SizedBox(height: 12),
-            const Text(
-                'โปรแกรมนี้พัฒนาต่อจาก RustDesk (© Purslane Tech Pte. Ltd.) '
-                'เผยแพร่ภายใต้สัญญาอนุญาต GNU AGPL-3.0 โดยไม่มีการรับประกันใด ๆ '
-                'คุณแจกจ่ายต่อได้ตามเงื่อนไขของสัญญาอนุญาตนี้',
-                style: TextStyle(fontSize: 13)),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 16,
-              children: [
-                InkWell(
-                  onTap: () => _open(_kLicense),
-                  child: const Text('สัญญาอนุญาต AGPL-3.0',
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: kEcocallGreen,
-                          decoration: TextDecoration.underline)),
-                ),
-                InkWell(
-                  onTap: () => _open(_kSource),
-                  child: const Text('ซอร์สโค้ด',
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: kEcocallGreen,
-                          decoration: TextDecoration.underline)),
-                ),
-              ],
+            // Upstream's About shows only its copyright line, so one short line is
+            // enough here; the AGPL notice and source link are on the download page.
+            InkWell(
+              onTap: () => _open(_kSource),
+              child: Text('พัฒนาต่อจาก RustDesk © Purslane Tech Pte. Ltd.',
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: (Theme.of(ctx).textTheme.titleLarge?.color ??
+                              Colors.black)
+                          .withOpacity(0.6))),
             ),
             const SizedBox(height: 16),
             Text(

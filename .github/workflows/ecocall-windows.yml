@@ -144,6 +144,8 @@ jobs:
           # Ship the app as EcocallHelpdesk.exe: the portable packer names its extraction folder
           # after the exe, so keeping rustdesk.exe would share a folder with stock RustDesk.
           mv ./rustdesk/rustdesk.exe "./rustdesk/$env:APP_NAME.exe"
+          # Build number the app compares with app.json "latest.build" to offer updates.
+          Set-Content -Path ./rustdesk/ecocall-build.txt -Value "${{ github.run_number }}" -NoNewline
 
           Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
           Expand-Archive usbmmidd_v2.zip -DestinationPath .

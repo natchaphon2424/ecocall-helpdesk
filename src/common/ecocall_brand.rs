@@ -31,6 +31,8 @@ pub(super) fn apply() {
         "hide-server-settings": "Y",
         "hide-websocket-settings": "Y",
         "hide-powered-by-me": "Y",
+        // Customers' webcams are never shown to technicians (privacy / PDPA).
+        "enable-camera": "N",
     });
     // Defaults: users may still change these.
     let defaults = json!({
