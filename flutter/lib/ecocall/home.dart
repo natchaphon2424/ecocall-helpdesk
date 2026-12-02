@@ -21,7 +21,9 @@ const kEcocallGreen = Color(0xFF0E7A4F);
 const _kSite = 'https://www.ecocall.net';
 const _kPrivacy = 'https://download.ecocall.net/privacy';
 const _kDownload = 'https://download.ecocall.net/';
-const _kSource = 'https://github.com/natchaphon2424/ecocall-helpdesk';
+// Points at the public repository; kept on our domain so it can move.
+const _kSource = 'https://download.ecocall.net/source';
+const _kLicense = 'https://www.gnu.org/licenses/agpl-3.0.html';
 const _kAppInfo = 'https://helpdesk.ecocall.net/app.json';
 
 /// Text that can change without a new build (contact line), from our server.
@@ -374,15 +376,30 @@ void showEcocallAbout(BuildContext context) async {
             const SizedBox(height: 12),
             const Text(
                 'โปรแกรมนี้พัฒนาต่อจาก RustDesk (© Purslane Tech Pte. Ltd.) '
-                'เผยแพร่ภายใต้สัญญาอนุญาต GNU AGPL-3.0 ซอร์สโค้ดดูได้ที่:',
+                'เผยแพร่ภายใต้สัญญาอนุญาต GNU AGPL-3.0 โดยไม่มีการรับประกันใด ๆ '
+                'คุณแจกจ่ายต่อได้ตามเงื่อนไขของสัญญาอนุญาตนี้',
                 style: TextStyle(fontSize: 13)),
-            InkWell(
-              onTap: () => _open(_kSource),
-              child: const Text(_kSource,
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: kEcocallGreen,
-                      decoration: TextDecoration.underline)),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 16,
+              children: [
+                InkWell(
+                  onTap: () => _open(_kLicense),
+                  child: const Text('สัญญาอนุญาต AGPL-3.0',
+                      style: TextStyle(
+                          fontSize: 13,
+                          color: kEcocallGreen,
+                          decoration: TextDecoration.underline)),
+                ),
+                InkWell(
+                  onTap: () => _open(_kSource),
+                  child: const Text('ซอร์สโค้ด',
+                      style: TextStyle(
+                          fontSize: 13,
+                          color: kEcocallGreen,
+                          decoration: TextDecoration.underline)),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             Text(
