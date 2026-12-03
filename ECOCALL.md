@@ -12,7 +12,7 @@ The fork is kept as small as possible so every upstream release can be merged.
 
 | File | Change |
 |---|---|
-| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden, camera access off, Thai UI by default, customers cannot switch recording off; `no_record()` for customers Ecocall exempts from recording |
+| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden, camera access off, Thai UI by default, customers cannot switch recording off; `no_record()` for customers Ecocall exempts from recording; no tray icon and no "stop service" item; `watch_window()`: the program window is the on/off switch (below) |
 | `src/common.rs` | 2 lines: load the module above at startup |
 | `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (8 lines) | Thai request card with the technician's name above the Accept button; buttons read อนุญาต / ไม่อนุญาต; green header; recording permission not switchable by the customer |
 | `src/client/io_loop.rs` (1 line) | No recording for customers our server marks as not recorded |
@@ -21,10 +21,11 @@ The fork is kept as small as possible so every upstream release can be merged.
 | `peer_card.dart`, `connection_page.dart` (3 lines removed) | No "View camera" menu entries |
 | `desktop_tab_page.dart` (1 line) | Settings menu only for logged-in technicians |
 | `flutter/lib/ecocall/ecocall.dart` (new) + `common.dart`, `desktop_home_page.dart` (1–2 lines each) | Technicians must log in before connecting, then the app asks our server whether the customer is recorded (`/ecocall/record-policy`); privacy notice at start-up (text from our server, consent recorded) |
-| `flutter/lib/ecocall/home.dart` (new) + `desktop_home_page.dart` (1 line) | Our home page: customers see their ID only; technicians log in and get the connect page; About; update banner (our update channel: `app.json` on our server + `ecocall-build.txt` written by the workflow, MSI checked by SHA-256). The upstream home page stays in the file, unused |
+| `flutter/lib/ecocall/home.dart` (new) + `desktop_home_page.dart` (1 line) | Our home page: customers see their ID only; technicians log in and get the connect page; About; update banner (our update channel: `app.json` on our server + `ecocall-build.txt` written by the workflow, MSI checked by SHA-256); if remote support is off when the program opens, it is set up again (Windows asks for admin rights). The upstream home page stays in the file, unused |
 | `src/server/connection.rs` (5 lines) | Audit log posts: our API server's `{"code":0}` reply counts as stored (upstream expects an empty body and retried, storing each record 3 times) |
+| `src/rendezvous_mediator.rs` (4 lines), `src/hbbs_http/sync.rs` (2 lines) | Open program = reachable, closed program = not: while the window is closed the machine is not signed in to our ID server (technicians see it offline), sends no heartbeat, and open sessions end. Upstream's "stop service" path does this; only the trigger is the window |
 | `src/client.rs` (1 line + comment) | No login token on the rendezvous request (open-source hbbs has no TCP key exchange; with a token the connect timed out) |
-| `src/lang.rs` (1 line), `src/lang/th.rs` (1 line) | Translated text says "Ecocall Helpdesk"; Thai "Prompt" reads แจ้งเตือน |
+| `src/lang.rs` (1 line), `src/lang/th.rs` (3 lines) | Translated text says "Ecocall Helpdesk"; Thai "Prompt" reads แจ้งเตือน; the technician is told the customer's program is not open (offline / window closed) |
 | `Cargo.toml`, `flutter/windows/runner/Runner.rc`, `libs/portable/Cargo.toml` | Product name, company, copyright notice |
 | `res/*`, `flutter/assets/icon.svg`, `flutter/windows/runner/resources/app_icon.ico` | Ecocall icons |
 | `.github/workflows/ecocall-windows.yml` (new) | Windows x64 build (manual run) |

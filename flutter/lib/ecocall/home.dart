@@ -283,6 +283,10 @@ class _StatusPill extends StatefulWidget {
 
 class _StatusPillState extends State<_StatusPill> {
   Timer? _timer;
+  // Opening the program turns remote support on (the window is the on/off switch, see
+  // ecocall_brand.rs). If it is off anyway (e.g. an old installer removed it), set it up
+  // again once; Windows asks for admin rights.
+  bool _repairTried = false;
 
   @override
   void initState() {
@@ -301,6 +305,10 @@ class _StatusPillState extends State<_StatusPill> {
       try {
         stateGlobal.videoConnCount.value = status['video_conn_count'] as int;
       } catch (_) {}
+      if (!_repairTried && _stopped() && bind.mainIsInstalled()) {
+        _repairTried = true;
+        start_service(true);
+      }
     });
   }
 
@@ -310,16 +318,19 @@ class _StatusPillState extends State<_StatusPill> {
     super.dispose();
   }
 
+  bool _stopped() =>
+      Get.isRegistered<RxBool>(tag: 'stop-service') &&
+      Get.find<RxBool>(tag: 'stop-service').value;
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final stopped = Get.isRegistered<RxBool>(tag: 'stop-service') &&
-          Get.find<RxBool>(tag: 'stop-service').value;
+      final stopped = _stopped();
       final status = stateGlobal.svcStatus.value;
       final String label;
       final Color dot;
       if (stopped) {
-        label = 'บริการรีโมตปิดอยู่';
+        label = 'กำลังเตรียมระบบ (ถ้า Windows ถาม ให้กด Yes)';
         dot = Colors.orange;
       } else if (status == SvcStatus.ready) {
         label = 'พร้อมรับการเชื่อมต่อ';
@@ -349,6 +360,13 @@ class _StatusPillState extends State<_StatusPill> {
             Text(label,
                 style:
                     const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+            if (stopped) ...[
+              const SizedBox(width: 6),
+              TextButton(
+                onPressed: () => start_service(true),
+                child: const Text('ลองอีกครั้ง'),
+              ),
+            ],
           ],
         ),
       );

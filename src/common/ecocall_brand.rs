@@ -22,6 +22,35 @@ pub fn no_record(id: &str) -> bool {
         .any(|s| !s.is_empty() && s == id)
 }
 
+/// The program window is the customer's on/off switch: while it is closed the machine does
+/// not sign in to our ID server (technicians see it offline), sends no heartbeat, and any
+/// open session ends. Upstream's "stop service" path does the work (see
+/// `RendezvousMediator::start_all`); only the trigger is the window instead of a menu, so
+/// people never meet a separate "service".
+static WINDOW_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn window_open() -> bool {
+    WINDOW_OPEN.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Run once by the installed service's server process: looks for the window every 2 s.
+pub fn watch_window() {
+    use std::sync::atomic::Ordering::SeqCst;
+    #[cfg(windows)]
+    if crate::platform::is_installed() && crate::is_server() {
+        let check = || crate::check_process("", !crate::platform::is_root());
+        WINDOW_OPEN.store(check(), SeqCst);
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            let open = check();
+            if open != WINDOW_OPEN.swap(open, SeqCst) {
+                log::info!("Ecocall: program window {}", if open { "opened" } else { "closed" });
+                crate::RendezvousMediator::restart();
+            }
+        });
+    }
+}
+
 pub(super) fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
 
@@ -44,6 +73,11 @@ pub(super) fn apply() {
         // Customers cannot switch recording off; Ecocall decides per customer on the server
         // (see no_record). The privacy notice tells customers sessions are recorded.
         "enable-record-session": "Y",
+        // Open program = reachable, closed program = not (see `window_open`): no tray icon,
+        // no "stop service" item, and connections only while the window is open.
+        "hide-tray": "Y",
+        "hide-stop-service": "Y",
+        "allow-only-conn-window-open": "Y",
     });
     // Defaults: users may still change these.
     let defaults = json!({

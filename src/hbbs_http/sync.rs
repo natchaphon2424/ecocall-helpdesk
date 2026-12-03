@@ -101,7 +101,9 @@ async fn start_hbbs_sync_async() {
                     *PRO.lock().unwrap() = false;
                     continue;
                 }
-                if config::option2bool("stop-service", &Config::get_option("stop-service")) {
+                if config::option2bool("stop-service", &Config::get_option("stop-service"))
+                    || !crate::common::ecocall_brand::window_open()
+                {
                     continue;
                 }
                 let conns = Connection::alive_conns();

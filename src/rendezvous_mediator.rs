@@ -317,6 +317,7 @@ impl RendezvousMediator {
             }
         }
         crate::hbbs_http::sync::start();
+        crate::common::ecocall_brand::watch_window();
         #[cfg(target_os = "windows")]
         if crate::platform::is_installed() && crate::is_server() {
             crate::updater::start_auto_update();
@@ -347,6 +348,7 @@ impl RendezvousMediator {
             *SOLVING_PK_MISMATCH.lock().await = "".to_owned();
             if !config::option2bool("stop-service", &Config::get_option("stop-service"))
                 && !crate::platform::installing_service()
+                && crate::common::ecocall_brand::window_open()
             {
                 let mut futs = Vec::new();
                 let servers = Config::get_rendezvous_servers();
@@ -374,6 +376,8 @@ impl RendezvousMediator {
                 join_all(futs).await;
             } else {
                 server.write().unwrap().close_connections();
+                // Ecocall fork: wait for the next restart (window opened) instead of looping every 33 ms.
+                MANUAL_RESTARTED.store(false, Ordering::SeqCst);
             }
             Config::reset_online();
             let timeout = *timeout.read().unwrap();
