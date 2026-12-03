@@ -27,32 +27,25 @@ Future<bool> ecocallRequireLogin() async {
   return ok == true && gFFI.userModel.isLogin;
 }
 
-/// Local option read by the Rust side (`ecocall_brand::no_record`): comma-separated IDs
-/// of customers whose sessions must not be recorded.
+/// Local option read by the Rust side (`ecocall_brand::no_record`): "Y" while the
+/// signed-in technician's work is not recorded.
 const _kNoRecord = 'ecocall-no-record';
 
 /// Run by `connect()` before every outgoing session: login gate, then ask our server
-/// whether this customer's sessions are recorded (set per customer by Ecocall staff).
-/// If the server cannot be reached the last answer stays; unknown customers are recorded.
+/// whether this technician's work is recorded (set per technician account by an Ecocall
+/// admin). The account token identifies the technician; no answer = recorded.
 Future<bool> ecocallBeforeConnect(String id) async {
   if (!await ecocallRequireLogin()) return false;
+  var record = true;
   try {
-    final peer = id.replaceAll(' ', '').split('@').first;
-    final r = await http
-        .get(Uri.parse(
-            '$_kServer/ecocall/record-policy?id=${Uri.encodeQueryComponent(peer)}'))
-        .timeout(const Duration(seconds: 3));
+    final token = bind.mainGetLocalOption(key: 'access_token');
+    final r = await http.get(Uri.parse('$_kServer/ecocall/record-policy'),
+        headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 3));
     if (r.statusCode == 200) {
-      final record = jsonDecode(utf8.decode(r.bodyBytes))['record'] != false;
-      final ids = bind
-          .mainGetLocalOption(key: _kNoRecord)
-          .split(',')
-          .where((s) => s.isNotEmpty && s != peer)
-          .toList();
-      if (!record) ids.add(peer);
-      await bind.mainSetLocalOption(key: _kNoRecord, value: ids.join(','));
+      record = jsonDecode(utf8.decode(r.bodyBytes))['record'] != false;
     }
   } catch (_) {}
+  await bind.mainSetLocalOption(key: _kNoRecord, value: record ? '' : 'Y');
   return true;
 }
 

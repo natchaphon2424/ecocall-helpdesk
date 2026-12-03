@@ -14,6 +14,7 @@ import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../utils/http_service.dart' as http;
 import 'ecocall.dart';
@@ -188,6 +189,31 @@ class _EcocallHomeState extends State<EcocallHome> {
   }
 }
 
+/// The program window is the customer's on/off switch (see ecocall_brand.rs): closing it
+/// ends any session, so ask first while a technician is connected. Used by the window's
+/// close button and by our "ปิดโปรแกรม" button.
+Future<bool> ecocallConfirmClose() async {
+  if (stateGlobal.videoConnCount.value == 0) return true;
+  final ok = await showDialog<bool>(
+    context: globalKey.currentContext!,
+    builder: (ctx) => AlertDialog(
+      title: const Text('ปิดโปรแกรมและหยุดการรีโมท?'),
+      content: const Text('เจ้าหน้าที่กำลังรีโมทอยู่ ถ้าปิดตอนนี้ การเชื่อมต่อจะถูกตัดทันที'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('ยกเลิก')),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFC0392B)),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('ปิดโปรแกรม', style: TextStyle(color: Colors.white)),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
 class _CustomerView extends StatelessWidget {
   const _CustomerView();
 
@@ -198,94 +224,113 @@ class _CustomerView extends StatelessWidget {
     final model = gFFI.serverModel;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('หมายเลขของเครื่องนี้',
-                style: TextStyle(fontSize: 17, color: muted)),
-            const SizedBox(height: 18),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: model.serverId,
-              builder: (_, v, __) => Container(
-                padding: const EdgeInsets.fromLTRB(30, 14, 16, 14),
-                decoration: BoxDecoration(
-                  color: kEcocallGreen.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SelectableText(
-                      v.text.isEmpty ? '...' : _groupId(v.text),
-                      style: TextStyle(
-                          fontSize: 52,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                          color: text,
-                          fontFeatures: const [FontFeature.tabularFigures()]),
-                    ),
-                    const SizedBox(width: 16),
-                    Tooltip(
-                      message: 'คัดลอกหมายเลข',
-                      child: Material(
-                        color: kEcocallGreen,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () {
-                            Clipboard.setData(
-                                ClipboardData(text: model.serverId.text));
-                            showToast('คัดลอกแล้ว');
-                          },
-                          child: const SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Icon(Icons.copy_rounded,
-                                color: Colors.white, size: 20),
-                          ),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _Status(),
+              const SizedBox(height: 18),
+              Text('หมายเลขเครื่องของคุณ',
+                  style: TextStyle(fontSize: 14, color: muted)),
+              const SizedBox(height: 6),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: model.serverId,
+                builder: (_, v, __) => Container(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 10, 10),
+                  decoration: BoxDecoration(
+                    color: kEcocallGreen.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          v.text.isEmpty ? '...' : _groupId(v.text),
+                          style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                              color: text,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ]),
                         ),
                       ),
-                    ),
-                  ],
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: kEcocallGreen,
+                            shape: const StadiumBorder()),
+                        onPressed: () {
+                          Clipboard.setData(
+                              ClipboardData(text: model.serverId.text));
+                          showToast('คัดลอกแล้ว');
+                        },
+                        child: const Text('คัดลอก',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'แจ้งหมายเลขนี้กับเจ้าหน้าที่ Ecocall\nเพื่อรับบริการ Remote Service',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 19, height: 1.5, color: text),
-            ),
-            const SizedBox(height: 18),
-            const _StatusPill(),
-            Obx(() => _contact.value.isEmpty
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(_contact.value,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: muted)),
-                  )),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                'แจ้งหมายเลขนี้กับเจ้าหน้าที่ Ecocall\nเพื่อรับบริการ Remote Service',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15.5, height: 1.5, color: text),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 48,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      side: BorderSide(color: muted.withOpacity(0.5))),
+                  onPressed: () async {
+                    if (await ecocallConfirmClose()) windowManager.close();
+                  },
+                  child: Text('ปิดโปรแกรม',
+                      style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          color: text)),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text('ปิดแล้ว เจ้าหน้าที่จะเชื่อมต่อไม่ได้',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: muted)),
+              Obx(() => _contact.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text(_contact.value,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 14, color: muted)),
+                    )),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _StatusPill extends StatefulWidget {
-  const _StatusPill();
+/// One line that tells the customer where things stand. No technical words: the
+/// program window is the only switch they need to know about.
+class _Status extends StatefulWidget {
+  const _Status();
 
   @override
-  State<_StatusPill> createState() => _StatusPillState();
+  State<_Status> createState() => _StatusState();
 }
 
-class _StatusPillState extends State<_StatusPill> {
+class _StatusState extends State<_Status> {
   Timer? _timer;
-  // Opening the program turns remote support on (the window is the on/off switch, see
-  // ecocall_brand.rs). If it is off anyway (e.g. an old installer removed it), set it up
-  // again once; Windows asks for admin rights.
+  // If remote support is off anyway (e.g. an old installer removed it), set it up again
+  // once when the program opens; Windows asks for admin rights.
   bool _repairTried = false;
 
   @override
@@ -325,48 +370,62 @@ class _StatusPillState extends State<_StatusPill> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final stopped = _stopped();
       final status = stateGlobal.svcStatus.value;
-      final String label;
-      final Color dot;
-      if (stopped) {
-        label = 'กำลังเตรียมระบบ (ถ้า Windows ถาม ให้กด Yes)';
-        dot = Colors.orange;
+      final String title, sub;
+      final Color color;
+      if (_stopped()) {
+        color = const Color(0xFFE29B16);
+        title = 'กำลังเตรียมระบบ';
+        sub = 'ถ้า Windows ถามว่าอนุญาตให้แอปนี้ทำการเปลี่ยนแปลงไหม ให้กด Yes';
+      } else if (stateGlobal.videoConnCount.value > 0) {
+        color = const Color(0xFF1D59A8);
+        title = 'เจ้าหน้าที่กำลังรีโมทเครื่องคุณ';
+        sub = 'หยุดได้ทุกเมื่อที่การ์ดมุมขวาล่าง หรือกดปิดโปรแกรม';
       } else if (status == SvcStatus.ready) {
-        label = 'พร้อมรับการเชื่อมต่อ';
-        dot = const Color(0xFF13945E);
+        color = const Color(0xFF13945E);
+        title = 'เปิดอยู่ · พร้อมรับการรีโมท';
+        sub = 'เจ้าหน้าที่เชื่อมต่อได้เมื่อคุณกด “อนุญาต” เท่านั้น';
       } else if (status == SvcStatus.connecting) {
-        label = 'กำลังเชื่อมต่อ server...';
-        dot = Colors.amber;
+        color = const Color(0xFFE29B16);
+        title = 'กำลังเชื่อมต่อ…';
+        sub = 'รอสักครู่ ไม่ต้องทำอะไร';
       } else {
-        label = 'ยังไม่พร้อม ตรวจสอบอินเทอร์เน็ต';
-        dot = Colors.red;
+        color = const Color(0xFFD23A2B);
+        title = 'ยังเชื่อมต่อไม่ได้';
+        sub = 'ตรวจสอบอินเทอร์เน็ตของเครื่องนี้ แล้วรอสักครู่';
       }
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: dot.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(999),
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              width: 12,
+              height: 12,
+              margin: const EdgeInsets.only(top: 6, right: 12),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 8),
-            Text(label,
-                style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-            if (stopped) ...[
-              const SizedBox(width: 6),
-              TextButton(
-                onPressed: () => start_service(true),
-                child: const Text('ลองอีกครั้ง'),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 16.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: const TextStyle(fontSize: 13.5, height: 1.4)),
+                  if (_stopped())
+                    TextButton(
+                      onPressed: () => start_service(true),
+                      child: const Text('ลองอีกครั้ง'),
+                    ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       );

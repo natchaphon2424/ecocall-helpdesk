@@ -4,14 +4,17 @@ import 'package:flutter/material.dart';
 
 const kEcocallAccent = Color(0xFF0E7A4F);
 
+/// Customers get no permission buttons in this window: Ecocall decides what a session may do.
+const kEcocallShowPrivileges = false;
+
 class EcocallConsentNotice extends StatelessWidget {
   /// The technician's account name as the client sent it.
   final String name;
   const EcocallConsentNotice({Key? key, this.name = ''}) : super(key: key);
 
   static const _th =
-      'เจ้าหน้าที่จะเห็นและควบคุมหน้าจอเพื่อตรวจเช็คระบบ มีการบันทึกวิดีโอ (ไม่มีเสียง) '
-      'และรายการไฟล์ที่รับส่ง คุณกดยุติการเชื่อมต่อได้ทุกเมื่อ';
+      'เจ้าหน้าที่จะเห็นและควบคุมหน้าจอเพื่อแก้ปัญหา และรับ-ส่งไฟล์ได้ '
+      'คุณกด “หยุดการรีโมท” ได้ทุกเมื่อ';
 
   @override
   Widget build(BuildContext context) {

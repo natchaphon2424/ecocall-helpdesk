@@ -372,7 +372,8 @@ Widget buildConnectionCard(Client client) {
         client.type_() == ClientType.file ||
                 client.type_() == ClientType.portForward ||
                 client.type_() == ClientType.terminal ||
-                client.disconnected
+                client.disconnected ||
+                !kEcocallShowPrivileges // Ecocall fork
             ? Offstage()
             : _PrivilegeBoard(client: client),
         Expanded(
@@ -728,7 +729,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: false, // Ecocall fork: recording is set per customer by Ecocall
+                        canModify: false, // Ecocall fork: recording is set per technician by Ecocall
                       ),
                     ]
                   : [
@@ -820,7 +821,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: false, // Ecocall fork: recording is set per customer by Ecocall
+                        canModify: false, // Ecocall fork: recording is set per technician by Ecocall
                       ),
                       // only windows support block input
                       if (isWindows)
@@ -1041,7 +1042,7 @@ class _CmControlPanel extends StatelessWidget {
               child: buildButton(context,
                   color: Colors.redAccent,
                   onClick: handleDisconnect,
-                  text: 'Disconnect',
+                  text: 'หยุดการรีโมท', // Ecocall fork (was 'Disconnect')
                   icon: Icon(
                     Icons.link_off_rounded,
                     color: Colors.white,

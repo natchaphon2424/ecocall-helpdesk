@@ -14,12 +14,11 @@ pub const APP_NAME: &str = "EcocallHelpdesk";
 /// Name shown to people in translated UI text (APP_NAME cannot contain spaces).
 pub const DISPLAY_NAME: &str = "Ecocall Helpdesk Remote";
 
-/// Customers whose sessions are not recorded. Ecocall staff set this per customer on our
-/// server; the Flutter side caches the answer in this local option before each connection.
-pub fn no_record(id: &str) -> bool {
-    config::LocalConfig::get_option("ecocall-no-record")
-        .split(',')
-        .any(|s| !s.is_empty() && s == id)
+/// The signed-in technician's work is not recorded. An Ecocall admin sets this per
+/// technician account on our server; the Flutter side stores the answer in this local option
+/// before each connection.
+pub fn no_record() -> bool {
+    config::LocalConfig::get_option("ecocall-no-record") == "Y"
 }
 
 /// The program window is the customer's on/off switch: while it is closed the machine does
@@ -70,9 +69,10 @@ pub(super) fn apply() {
         "hide-powered-by-me": "Y",
         // Customers' webcams are never shown to technicians (privacy / PDPA).
         "enable-camera": "N",
-        // Customers cannot switch recording off; Ecocall decides per customer on the server
-        // (see no_record). The privacy notice tells customers sessions are recorded.
+        // Nobody switches recording on or off in the program: an Ecocall admin decides per
+        // technician on the server (see no_record). Only the privacy notice mentions it.
         "enable-record-session": "Y",
+        "hide-recording-button": "Y",
         // Open program = reachable, closed program = not (see `window_open`): no tray icon,
         // no "stop service" item, and connections only while the window is open.
         "hide-tray": "Y",
