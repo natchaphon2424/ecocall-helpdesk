@@ -138,6 +138,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Please try later", "กรุณาลองใหม่ในภายหลัง"),
         ("Remote desktop is offline", "เครื่องปลายทางไม่ได้เปิดโปรแกรม หรือไม่ได้ต่ออินเทอร์เน็ต"),
         ("The main window is not open", "เครื่องปลายทางยังไม่ได้เปิดโปรแกรม"),
+        ("UserDisabled", "บัญชีนี้ถูกปิดใช้ กรุณาติดต่อผู้ดูแลระบบ"), // Ecocall fork: rustdesk-api login errors
+        ("Username or password error.", "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"),
         ("Key mismatch", "คีย์ไม่ถูกต้อง"),
         ("Timeout", "หมดเวลา"),
         ("Failed to connect to relay server", "การเชื่อมต่อไปยังเซิร์ฟเวอร์ Relay ล้มเหลว"),

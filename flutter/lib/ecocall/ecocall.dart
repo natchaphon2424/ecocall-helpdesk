@@ -34,18 +34,32 @@ const _kNoRecord = 'ecocall-no-record';
 /// Run by `connect()` before every outgoing session: login gate, then ask our server
 /// whether this technician's work is recorded (set per technician account by an Ecocall
 /// admin). The account token identifies the technician; no answer = recorded.
+/// A token the server refuses (account disabled or deleted, or password reset by an
+/// admin) signs the technician out, so they must sign in again before connecting.
 Future<bool> ecocallBeforeConnect(String id) async {
   if (!await ecocallRequireLogin()) return false;
-  var record = true;
+  var record = await _recordPolicy();
+  if (record == null) {
+    await gFFI.userModel.reset(resetOther: true);
+    if (!await ecocallRequireLogin()) return false;
+    record = await _recordPolicy() ?? true;
+  }
+  await bind.mainSetLocalOption(key: _kNoRecord, value: record ? '' : 'Y');
+  return true;
+}
+
+/// Whether the signed-in technician's work is recorded; null when the server refuses
+/// the sign-in. Recorded when the server cannot be reached.
+Future<bool?> _recordPolicy() async {
   try {
     final token = bind.mainGetLocalOption(key: 'access_token');
     final r = await http.get(Uri.parse('$_kServer/ecocall/record-policy'),
         headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 3));
+    if (r.statusCode == 401) return null;
     if (r.statusCode == 200) {
-      record = jsonDecode(utf8.decode(r.bodyBytes))['record'] != false;
+      return jsonDecode(utf8.decode(r.bodyBytes))['record'] != false;
     }
   } catch (_) {}
-  await bind.mainSetLocalOption(key: _kNoRecord, value: record ? '' : 'Y');
   return true;
 }
 
