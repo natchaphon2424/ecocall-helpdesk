@@ -1,8 +1,8 @@
 //! Ecocall Helpdesk branding and locked settings.
 //!
-//! This is the only Rust file the Ecocall fork adds. It runs at the start of
-//! `load_custom_client()` and fills the same tables that an official signed
-//! `custom.txt` would, so upstream code paths stay untouched.
+//! One of the two Rust files the Ecocall fork adds (the other, `ecocall_video.rs`, uploads
+//! recordings). It runs at the start of `load_custom_client()` and fills the same tables
+//! that an official signed `custom.txt` would, so upstream code paths stay untouched.
 //! Source of the fork: https://github.com/natchaphon2424/ecocall-helpdesk (AGPL-3.0, based on RustDesk).
 
 use super::*;

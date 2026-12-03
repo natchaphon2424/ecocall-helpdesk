@@ -2767,7 +2767,7 @@ impl VideoHandler {
                 dir: crate::ui_interface::video_save_directory(false),
                 display_idx,
                 camera,
-                tx: None,
+                tx: crate::common::ecocall_video::record_tx(), // Ecocall fork: upload to our server
             })
             .map_or(Default::default(), |r| Arc::new(Mutex::new(Some(r))));
         } else {

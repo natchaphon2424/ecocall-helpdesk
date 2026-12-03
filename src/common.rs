@@ -2508,6 +2508,8 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 
 // Ecocall fork: branding + locked settings (src/common/ecocall_brand.rs)
 pub mod ecocall_brand;
+// Ecocall fork: recordings go to our server (src/common/ecocall_video.rs)
+pub mod ecocall_video;
 
 pub fn load_custom_client() {
     ecocall_brand::apply();
