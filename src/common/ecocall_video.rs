@@ -5,8 +5,8 @@
 //! with the technician's account token. The server checks the SHA-256 of what arrived, and only
 //! then is the copy on the laptop deleted, so customers' screens are not left on technicians'
 //! machines and a recording cannot quietly go missing. A file that could not be sent (offline,
-//! program closed or killed mid-session) waits on the laptop and is sent again after the next
-//! recording, or the first one the next time the program runs.
+//! program closed right after or during the session) waits on the laptop and is sent when the
+//! program next opens, after the next recording, or on the retry every 5 minutes.
 //! Upstream's `hbbs_http::record_upload` (RustDesk Pro) is not used: it sends no account token
 //! and treats any reply, even an error page, as success.
 
@@ -26,9 +26,19 @@ use std::{
 };
 
 const CHUNK: u64 = 8 << 20; // per request, well under Cloudflare's 100 MB limit
+const RETRY: Duration = Duration::from_secs(300);
 
 lazy_static::lazy_static! {
     static ref QUEUE: Mutex<Option<mpsc::Sender<PathBuf>>> = Default::default();
+}
+
+/// Run when the program window opens: technicians often close the program right after a
+/// session, before its recording is sent, so what earlier runs left behind goes now.
+pub fn start() {
+    // only technicians sign in; on customers' machines this would create an empty video folder
+    if !LocalConfig::get_option("access_token").is_empty() && !recordings().is_empty() {
+        queue();
+    }
 }
 
 /// The channel a new outgoing `Recorder` reports to: each finished file is queued for upload.
@@ -55,8 +65,8 @@ pub fn record_tx() -> Option<mpsc::Sender<RecordState>> {
     Some(tx)
 }
 
-/// The upload worker, started by the first recording of this process together with the files
-/// earlier runs left behind (listed now, before this recording creates its own file).
+/// The upload worker, started by `start` or the first recording of this process, beginning with
+/// the files earlier runs left behind (listed now, before this run's recording creates its own).
 fn queue() -> mpsc::Sender<PathBuf> {
     let mut queue = QUEUE.lock().unwrap();
     if queue.is_none() {
@@ -64,13 +74,14 @@ fn queue() -> mpsc::Sender<PathBuf> {
         let (tx, rx) = mpsc::channel::<PathBuf>();
         std::thread::spawn(move || loop {
             waiting.retain(|path| path.exists() && !upload(path));
-            match rx.recv() {
+            match rx.recv_timeout(RETRY) {
                 Ok(path) => {
                     // let the recorder close the file
                     std::thread::sleep(Duration::from_secs(2));
                     waiting.push(path);
                 }
-                Err(_) => break,
+                Err(mpsc::RecvTimeoutError::Timeout) => {} // try what is waiting again
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
         });
         *queue = Some(tx);
