@@ -73,6 +73,9 @@ pub(super) fn apply() {
         // technician on the server (see no_record). Only the privacy notice mentions it.
         "enable-record-session": "Y",
         "hide-recording-button": "Y",
+        // Recordings must play in the console's browser: H.264 (mp4), or VP9 (webm) on machines
+        // without an H.264 encoder. RustDesk's first choice, H.265, does not play in many browsers.
+        "codec-preference": "h264",
         // Open program = reachable, closed program = not (see `window_open`): no tray icon,
         // no "stop service" item, and connections only while the window is open.
         "hide-tray": "Y",

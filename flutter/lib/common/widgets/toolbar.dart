@@ -895,8 +895,10 @@ Future<List<TRadioMenu<String>>> toolbarCodec(
   } catch (e) {
     debugPrint("Show Codec Preference err=$e");
   }
-  final visible =
-      codecs.length == 4 && (codecs[0] || codecs[1] || codecs[2] || codecs[3]);
+  // Ecocall fork: no codec menu while the codec is locked (see ecocall_brand.rs)
+  final visible = !isOptionFixed(kOptionCodecPreference) &&
+      codecs.length == 4 &&
+      (codecs[0] || codecs[1] || codecs[2] || codecs[3]);
   if (!visible) {
     return _registerRadioMenuShortcuts<String>(ffi, [],
         ownedActionIds: _kToolbarCodecActionIds);

@@ -12,10 +12,11 @@ The fork is kept as small as possible so every upstream release can be merged.
 
 | File | Change |
 |---|---|
-| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, server settings hidden, camera access off, Thai UI by default, nobody switches recording in the program (no record button); `no_record()`: the signed-in technician is not recorded when an Ecocall admin says so; no tray icon and no "stop service" item; `watch_window()`: the program window is the on/off switch (below) |
+| `src/common/ecocall_brand.rs` (new) | App name `EcocallHelpdesk`, our ID/relay/API server and key, auto-update off, technician-side session recording on, sessions in H.264 (recordings play in a browser), server settings hidden, camera access off, Thai UI by default, nobody switches recording in the program (no record button); `no_record()`: the signed-in technician is not recorded when an Ecocall admin says so; no tray icon and no "stop service" item; `watch_window()`: the program window is the on/off switch (below) |
 | `src/common/ecocall_video.rs` (new) + `src/client.rs` (1 line) | Each finished recording is sent to our server with the technician's account token (`/ecocall/video`); the server checks its SHA-256, then the copy on the technician's laptop is deleted. Files that could not be sent are retried after the next recording |
 | `src/common.rs` | 4 lines: load the modules above and below at startup |
 | `flutter/lib/desktop/widgets/ecocall_consent.dart` (new) + `server_page.dart` (10 lines) | Thai request card with the technician's name above the Accept button (recording is mentioned only in the privacy notice); buttons read อนุญาต / ไม่อนุญาต, Disconnect reads หยุดการรีโมท; green header; no permission buttons for customers |
+| `libs/scrap/src/common/codec.rs` (1 line + comment), `flutter/lib/common/widgets/toolbar.dart` (1 line + comment) | Sessions use H.264 (locked in `ecocall_brand.rs`) so recordings play in the console's browser; the lock also covers customers connected before it, and the session's codec menu is hidden |
 | `src/client/io_loop.rs` (1 line) | No recording for technicians our server marks as not recorded |
 | `flutter/lib/consts.dart` (2 lines) | Request window 620 px tall (was 490) so the card and buttons fit |
 | `flutter/lib/common.dart` `MyTheme` + `_msgboxColor` (5 lines) | Accent, button and message-box colour = Ecocall green |
