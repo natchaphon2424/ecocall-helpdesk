@@ -168,6 +168,13 @@ class _NoticeDialog extends StatefulWidget {
 
 class _NoticeDialogState extends State<_NoticeDialog> {
   bool _agree = false;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,9 +188,17 @@ class _NoticeDialogState extends State<_NoticeDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The scrollbar always shows, so a customer sees the notice goes on below (rights and contact are last).
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280),
-              child: SingleChildScrollView(child: Text(n.body, style: small)),
+              constraints: const BoxConstraints(maxHeight: 340),
+              child: Scrollbar(
+                controller: _scroll,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Text(n.body, style: small)),
+              ),
             ),
             const SizedBox(height: 8),
             InkWell(
