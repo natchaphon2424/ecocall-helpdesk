@@ -50,19 +50,19 @@ pub fn watch_window() {
     }
 }
 
-/// The Windows sessions a technician may pick from. RustDesk lists the physical console
-/// first and preselects it, even when nobody is signed in there (only the Windows sign-in
-/// screen): picking it moved the program off the customer's own session (e.g. their RDP
-/// session) and the customer could no longer be reached. Only sessions with a signed-in user
-/// are offered, plus the one this program runs in; with one left, no choice is shown.
-/// Names come from `get_available_sessions(true)`: "Console", "Console: user", "RDP-Tcp#2: user".
+/// No choice of Windows session: the technician always sees the session of the person who
+/// clicked Allow (the one this program runs in). RustDesk otherwise lists every session and
+/// preselects the physical console, even at the Windows sign-in screen: picking it moved the
+/// program off the customer's own (e.g. RDP) session, the customer could no longer be reached,
+/// and it would let a technician see another signed-in user who never agreed. With one session
+/// listed RustDesk shows no choice.
 pub fn user_sessions(
     sessions: Vec<WindowsSession>,
     current_sid: Option<u32>,
 ) -> Vec<WindowsSession> {
     sessions
         .into_iter()
-        .filter(|s| s.name.contains(": ") || Some(s.sid) == current_sid)
+        .filter(|s| Some(s.sid) == current_sid)
         .collect()
 }
 

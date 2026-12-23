@@ -2434,7 +2434,7 @@ impl Connection<'_> {
         pi: &mut PeerInfo,
         wait_session_id_confirm: &mut bool,
     ) {
-        // Ecocall fork: only sessions someone is signed in to (see ecocall_brand::user_sessions)
+        // Ecocall fork: only the session of the person who clicked Allow (ecocall_brand::user_sessions)
         let sessions = crate::common::ecocall_brand::user_sessions(
             crate::platform::get_available_sessions(true),
             crate::platform::get_current_process_session_id(),
