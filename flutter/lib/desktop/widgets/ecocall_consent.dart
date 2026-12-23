@@ -30,7 +30,10 @@ class EcocallConsentNotice extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Account names may be up to 60 characters; never let one push the Accept button off the window.
           Text.rich(
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
             TextSpan(
               style: TextStyle(fontSize: 14, color: text),
               children: [

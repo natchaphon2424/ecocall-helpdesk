@@ -18,6 +18,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../utils/http_service.dart' as http;
 import 'ecocall.dart';
+import 'update_check.dart';
 
 const kEcocallGreen = Color(0xFF0E7A4F);
 const _kSite = 'https://www.ecocall.net';
@@ -59,17 +60,19 @@ Future<void> _loadAppInfo() async {
       final latest = j['latest'];
       if (latest is Map<String, dynamic> &&
           (latest['build'] is int) &&
-          latest['build'] > _localBuild()) {
+          latest['build'] > _localBuild() &&
+          await ecocallUpdateTrusted(latest)) {
         _update.value = latest;
       }
     }
   } catch (_) {}
 }
 
-/// Installed copies download the MSI, check its SHA-256 against app.json and
+/// Installed copies download the MSI, check its SHA-256 against the signed "latest" and
 /// hand it to msiexec (which asks for admin rights itself). Portable copies
 /// are sent to the download page.
 Future<void> _runUpdate(Map<String, dynamic> info) async {
+  if (!await ecocallUpdateTrusted(info)) return;
   if (!bind.mainIsInstalled()) {
     _open(_kDownload);
     return;

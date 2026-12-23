@@ -7,6 +7,8 @@
 //! machines and a recording cannot quietly go missing. A file that could not be sent (offline,
 //! program closed right after or during the session) waits on the laptop and is sent when the
 //! program next opens, after the next recording, or on the retry every 5 minutes.
+//! The server answers 410 Gone when it no longer takes recordings (the way to switch this off
+//! without a new build): the laptop's copy is then deleted, as after a normal upload.
 //! Upstream's `hbbs_http::record_upload` (RustDesk Pro) is not used: it sends no account token
 //! and treats any reply, even an error page, as success.
 
@@ -107,7 +109,7 @@ fn recordings() -> Vec<PathBuf> {
     files
 }
 
-/// true when the server has an exact copy and the laptop's copy is gone.
+/// true when the server has an exact copy (or wants none) and the laptop's copy is gone.
 fn upload(path: &PathBuf) -> bool {
     match send(path) {
         Ok(()) => {
@@ -153,7 +155,9 @@ fn send(path: &PathBuf) -> ResultType<()> {
         let n = part.len() as u64;
         let at = offset.to_string();
         let query = [("file", name.as_str()), ("tech", tech.as_str()), ("offset", at.as_str())];
-        post(&client, &url, &token, &query, part)?;
+        if post(&client, &url, &token, &query, part)? {
+            return Ok(());
+        }
         offset += n;
         if n < CHUNK {
             break;
@@ -162,16 +166,17 @@ fn send(path: &PathBuf) -> ResultType<()> {
     let sha = hex::encode(hash.finalize());
     let size = offset.to_string();
     let query = [("file", name.as_str()), ("done", size.as_str()), ("sha256", sha.as_str())];
-    post(&client, &url, &token, &query, vec![])
+    post(&client, &url, &token, &query, vec![]).map(|_| ())
 }
 
+/// Ok(true) when the server answered 410 Gone: stop, it wants no recordings.
 fn post(
     client: &Client,
     url: &str,
     token: &str,
     query: &[(&str, &str)],
     body: Vec<u8>,
-) -> ResultType<()> {
+) -> ResultType<bool> {
     let resp = client
         .post(url)
         .query(query)
@@ -179,8 +184,12 @@ fn post(
         .body(body)
         .timeout(Duration::from_secs(120))
         .send()?;
+    if resp.status() == reqwest::StatusCode::GONE {
+        log::info!("Ecocall: server takes no recordings, deleting {query:?}");
+        return Ok(true);
+    }
     if !resp.status().is_success() {
         bail!("{} {}", resp.status(), resp.text().unwrap_or_default());
     }
-    Ok(())
+    Ok(false)
 }
