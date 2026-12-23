@@ -21,6 +21,7 @@ import '../../common/widgets/chat_page.dart';
 import '../../models/file_model.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
+import '../widgets/ecocall_consent.dart';
 
 /// Set only by this window's own close control, and only once the user has confirmed. Any other
 /// way the window can go - a session logout closing every window, the window manager, a native
@@ -52,6 +53,8 @@ class _DesktopServerPageState extends State<DesktopServerPage>
   @override
   void initState() {
     windowManager.addListener(this);
+    // Ecocall fork: this window runs in its own engine; use the texts the main window verified
+    ecocallUseTexts(bind.mainGetLocalOption(key: kEcocallTextsOption));
     super.initState();
   }
 
@@ -371,7 +374,8 @@ Widget buildConnectionCard(Client client) {
         client.type_() == ClientType.file ||
                 client.type_() == ClientType.portForward ||
                 client.type_() == ClientType.terminal ||
-                client.disconnected
+                client.disconnected ||
+                !kEcocallShowPrivileges // Ecocall fork
             ? Offstage()
             : _PrivilegeBoard(client: client),
         Expanded(
@@ -462,8 +466,8 @@ class _CmHeaderState extends State<_CmHeader>
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Color(0xff00bfe1),
-            Color(0xff0071ff),
+            Color(0xff13945e), // Ecocall fork: green header (was 0xff00bfe1)
+            Color(0xff0a5c3b), // (was 0xff0071ff)
           ],
         ),
       ),
@@ -537,7 +541,7 @@ class _CmHeaderState extends State<_CmHeader>
                           ? client.disconnected
                               ? translate("Disconnected")
                               : translate("Connected")
-                          : "${translate("Request access to your device")}...",
+                          : et('ask.waiting'), // Ecocall fork
                       style: TextStyle(color: Colors.white),
                     ).marginOnly(right: 8.0),
                     if (client.authorized)
@@ -727,7 +731,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: canModifyPermission,
+                        canModify: false, // Ecocall fork: recording is set per technician by Ecocall
                       ),
                     ]
                   : [
@@ -819,7 +823,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                           });
                         },
                         translate('Enable recording session'),
-                        canModify: canModifyPermission,
+                        canModify: false, // Ecocall fork: recording is set per technician by Ecocall
                       ),
                       // only windows support block input
                       if (isWindows)
@@ -1040,7 +1044,7 @@ class _CmControlPanel extends StatelessWidget {
               child: buildButton(context,
                   color: Colors.redAccent,
                   onClick: handleDisconnect,
-                  text: 'Disconnect',
+                  text: et('ask.stop'), // Ecocall fork (was 'Disconnect')
                   icon: Icon(
                     Icons.link_off_rounded,
                     color: Colors.white,
@@ -1081,6 +1085,7 @@ class _CmControlPanel extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
+        if (showAccept) EcocallConsentNotice(name: client.name),
         Offstage(
           offstage: !showElevation || !showAccept,
           child: buildButton(context, color: Colors.green[700], onClick: () {
@@ -1106,12 +1111,12 @@ class _CmControlPanel extends StatelessWidget {
                   children: [
                     buildButton(
                       context,
-                      color: MyTheme.accent,
+                      color: kEcocallAccent, // Ecocall fork
                       onClick: () {
                         handleAccept(context);
                         windowManager.minimize();
                       },
-                      text: 'Accept',
+                      text: showAccept ? 'อนุญาต' : 'Accept', // Ecocall fork
                       textColor: Colors.white,
                     ),
                   ],
@@ -1123,7 +1128,7 @@ class _CmControlPanel extends StatelessWidget {
                 color: Colors.transparent,
                 border: Border.all(color: Colors.grey),
                 onClick: handleDisconnect,
-                text: 'Cancel',
+                text: showAccept ? 'ไม่อนุญาต' : 'Cancel', // Ecocall fork
                 textColor: null,
               ),
             ),

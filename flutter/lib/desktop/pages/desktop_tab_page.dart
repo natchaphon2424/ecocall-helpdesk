@@ -11,6 +11,7 @@ import 'package:window_manager/window_manager.dart';
 // import 'package:flutter/services.dart';
 
 import '../../common/shared_state.dart';
+import 'package:flutter_hbb/ecocall/home.dart' show ecocallConfirmClose;
 
 class DesktopTabPage extends StatefulWidget {
   const DesktopTabPage({Key? key}) : super(key: key);
@@ -96,15 +97,18 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
             backgroundColor: Theme.of(context).colorScheme.background,
             body: DesktopTab(
               controller: tabController,
-              tail: Offstage(
-                offstage: bind.isIncomingOnly() || bind.isDisableSettings(),
-                child: ActionIcon(
-                  message: 'Settings',
-                  icon: IconFont.menu,
-                  onTap: DesktopTabPage.onAddSetting,
-                  isClose: false,
-                ),
-              ),
+              onWindowCloseButton: ecocallConfirmClose, // Ecocall fork: ask while remoted
+              tail: Obx(() => Offstage(
+                    offstage: bind.isIncomingOnly() ||
+                        bind.isDisableSettings() ||
+                        !gFFI.userModel.isLogin, // Ecocall fork: technicians only
+                    child: ActionIcon(
+                      message: 'Settings',
+                      icon: IconFont.menu,
+                      onTap: DesktopTabPage.onAddSetting,
+                      isClose: false,
+                    ),
+                  )),
             )));
     return isMacOS || kUseCompatibleUiMode
         ? tabWidget
