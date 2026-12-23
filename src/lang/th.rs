@@ -136,7 +136,10 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("ID does not exist", "ไม่พอข้อมูล ID"),
         ("Failed to connect to rendezvous server", "การเชื่อมต่อไปยังเซิร์ฟเวอร์นัดพบล้มเหลว"),
         ("Please try later", "กรุณาลองใหม่ในภายหลัง"),
-        ("Remote desktop is offline", "เดสก์ท็อปปลายทางออฟไลน์"),
+        ("Remote desktop is offline", "เครื่องปลายทางไม่ได้เปิดโปรแกรม หรือไม่ได้ต่ออินเทอร์เน็ต"),
+        ("The main window is not open", "เครื่องปลายทางยังไม่ได้เปิดโปรแกรม"),
+        ("UserDisabled", "บัญชีนี้ถูกปิดใช้ กรุณาติดต่อผู้ดูแลระบบ"), // Ecocall fork: rustdesk-api login errors
+        ("Username or password error.", "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"),
         ("Key mismatch", "คีย์ไม่ถูกต้อง"),
         ("Timeout", "หมดเวลา"),
         ("Failed to connect to relay server", "การเชื่อมต่อไปยังเซิร์ฟเวอร์ Relay ล้มเหลว"),
@@ -367,7 +370,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Enable LAN discovery", "เปิดการใช้งานการค้นหาในวง LAN"),
         ("Deny LAN discovery", "ปฏิเสธการใช้งานการค้นหาในวง LAN"),
         ("Write a message", "เขียนข้อความ"),
-        ("Prompt", "พร้อมต์"),
+        ("Prompt", "แจ้งเตือน"), // Ecocall fork (was "พร้อมต์"); used for all message boxes
         ("Please wait for confirmation of UAC...", "กรุณารอการยืนยันจาก UAC..."),
         ("elevated_foreground_window_tip", "หน้าต่างปัจจุบันของเครื่องปลายทางต้องการสิทธิ์การใช้งานที่สูงขึ้นสำหรับการทำงาน ดังนั้นเมาส์และคีย์บอร์ดจะไม่สามารถใช้งานได้ชั่วคราว คุณสามารถขอผู้ใช้งานปลายทางให้ย่อหน้าต่าง หรือคลิกปุ่มให้สิทธิ์การใช้งานในหน้าต่างการจัดการการเชื่อมต่อ เพื่อหลีกเลี่ยงปัญหานี้เราแนะนำให้ดำเนินการติดตั้งซอฟท์แวร์ในเครื่องปลายทาง"),
         ("Disconnected", "ยกเลิกการเชื่อมต่อ"),

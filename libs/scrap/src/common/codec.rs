@@ -822,8 +822,12 @@ impl Decoder {
             return (PreferCodec::Auto, Chroma::I420);
         }
         let options = PeerConfig::load(id).options;
-        let codec = options
+        // Ecocall fork: a locked codec counts for every peer, not only ones added after the lock
+        let codec = hbb_common::config::OVERWRITE_DISPLAY_SETTINGS
+            .read()
+            .unwrap()
             .get("codec-preference")
+            .or(options.get("codec-preference"))
             .map_or("".to_owned(), |c| c.to_owned());
         let codec = if codec == "vp8" {
             PreferCodec::VP8
