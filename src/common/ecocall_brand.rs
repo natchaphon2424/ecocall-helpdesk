@@ -33,11 +33,14 @@ pub fn window_open() -> bool {
 }
 
 /// Run once by the installed service's server process: looks for the window every 2 s.
+/// Only a window in the server's own Windows session counts: with two people signed in
+/// (fast user switching, a shared server) a window opened by one must not make the other's
+/// screen reachable.
 pub fn watch_window() {
     use std::sync::atomic::Ordering::SeqCst;
     #[cfg(windows)]
     if crate::platform::is_installed() && crate::is_server() {
-        let check = || crate::check_process("", !crate::platform::is_root());
+        let check = window_in_my_session;
         WINDOW_OPEN.store(check(), SeqCst);
         std::thread::spawn(move || loop {
             std::thread::sleep(std::time::Duration::from_secs(2));
@@ -48,6 +51,28 @@ pub fn watch_window() {
             }
         });
     }
+}
+
+/// Is the program window (our exe without a `--` argument) open in this process's session?
+#[cfg(windows)]
+fn window_in_my_session() -> bool {
+    use hbb_common::sysinfo::System;
+    let mut sys = System::new();
+    sys.refresh_processes();
+    let me = std::env::current_exe()
+        .map(|p| p.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    let my_pid = std::process::id();
+    let my_sid = crate::platform::get_current_process_session_id();
+    sys.processes().values().any(|p| {
+        let Ok(pid) = p.pid().to_string().parse::<u32>() else {
+            return false;
+        };
+        pid != my_pid
+            && p.exe().to_string_lossy().to_lowercase() == me
+            && !p.cmd().get(1).map_or(false, |a| a.starts_with("--"))
+            && crate::platform::windows::get_session_id_of_process(pid) == my_sid
+    })
 }
 
 /// No choice of Windows session: the technician always sees the session of the person who
@@ -100,6 +125,34 @@ pub(super) fn apply() {
         "hide-tray": "Y",
         "hide-stop-service": "Y",
         "allow-only-conn-window-open": "Y",
+        // Upstream features that do not fit "the customer sees what the technician does and
+        // stops it at any time". Enforced by the customer's program, so a stock RustDesk client
+        // cannot turn them on either:
+        // black screen / locked mouse and keyboard on the customer's side
+        "enable-privacy-mode": "N",
+        "enable-block-input": "N",
+        // terminal and TCP tunnel sessions: not recorded, the tunnel reaches the customer's LAN
+        "enable-terminal": "N",
+        "enable-tunnel": "N",
+        // the technician restarting the customer's PC (unsaved work lost, comes back offline)
+        "enable-remote-restart": "N",
+        // "full access" would override every lock above, camera included
+        "access-mode": "custom",
+        "allow-remote-config-modification": "N",
+        // only through our ID server, never by IP or LAN discovery (which also answers while closed)
+        "direct-server": "N",
+        "enable-lan-discovery": "N",
+        // installed copies need no elevation button; its text is not translated
+        "hide-elevate-button-in-accept-window": "Y",
+        // technician side: no saved customer Windows passwords, no switching sides, no screenshots
+        // kept on the laptop, no terminal / tunnel entries
+        "hide-toolbar-os-password": "Y",
+        "hide-toolbar-switch-sides": "Y",
+        "hide-toolbar-screenshot": "Y",
+        "hide-terminal-menu": "Y",
+        "hide-toolbar-terminal": "Y",
+        "hide-tcp-tunneling-menu": "Y",
+        "hide-toolbar-tcp-tunneling": "Y",
     });
     // Defaults: users may still change these.
     let defaults = json!({
