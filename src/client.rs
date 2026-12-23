@@ -466,11 +466,15 @@ impl Client {
             ));
         }
 
+        // Ecocall fork: our open-source hbbs ignores the login token, and a token makes the
+        // client wait for a TCP key exchange that hbbs never starts (connect times out), so the
+        // rendezvous request goes without one.
+        let _ = token;
         let other_server = interface.get_lch().read().unwrap().other_server.clone();
         let (peer, other_server, key, token) = if let Some((a, b, c)) = other_server.as_ref() {
             (a.as_ref(), b.as_ref(), c.as_ref(), "")
         } else {
-            (peer, "", key, token)
+            (peer, "", key, "")
         };
         let (rendezvous_server, servers, contained) = if other_server.is_empty() {
             crate::get_rendezvous_server(1_000).await
@@ -2763,7 +2767,7 @@ impl VideoHandler {
                 dir: crate::ui_interface::video_save_directory(false),
                 display_idx,
                 camera,
-                tx: None,
+                tx: crate::common::ecocall_video::record_tx(), // Ecocall fork: upload to our server
             })
             .map_or(Default::default(), |r| Arc::new(Mutex::new(Some(r))));
         } else {
