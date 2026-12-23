@@ -2434,7 +2434,11 @@ impl Connection<'_> {
         pi: &mut PeerInfo,
         wait_session_id_confirm: &mut bool,
     ) {
-        let sessions = crate::platform::get_available_sessions(true);
+        // Ecocall fork: only sessions someone is signed in to (see ecocall_brand::user_sessions)
+        let sessions = crate::common::ecocall_brand::user_sessions(
+            crate::platform::get_available_sessions(true),
+            crate::platform::get_current_process_session_id(),
+        );
         if let Some(current_sid) = crate::platform::get_current_process_session_id() {
             if crate::platform::is_installed()
                 && crate::platform::is_share_rdp()
