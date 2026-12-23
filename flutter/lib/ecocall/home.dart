@@ -194,9 +194,13 @@ class _EcocallHomeState extends State<EcocallHome> {
 
   @override
   Widget build(BuildContext context) {
+    // New texts rebuild the whole page: its parts are const widgets, which Flutter would
+    // otherwise keep as they are until the program is opened again.
     return ValueListenableBuilder<int>(
       valueListenable: ecocallTextsRevision,
-      builder: (context, _, __) => Container(
+      builder: (context, rev, __) => KeyedSubtree(
+      key: ValueKey(rev),
+      child: Container(
       color: Theme.of(context).colorScheme.background,
       child: Column(
         children: [
@@ -209,6 +213,7 @@ class _EcocallHomeState extends State<EcocallHome> {
           const _Footer(),
         ],
       ),
+    ),
     ),
     );
   }
